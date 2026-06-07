@@ -1,0 +1,433 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+#gw{border-radius:16px;overflow:hidden;font-family:system-ui,sans-serif;user-select:none;max-width:440px;margin:0 auto;background:linear-gradient(170deg,#7ecef4 0%,#b8e4f9 38%,#d4f0c8 65%,#a8dfa0 100%);}
+#top-hud{display:flex;justify-content:space-between;padding:7px 10px;background:rgba(255,255,255,0.45);gap:5px;border-bottom:1px solid rgba(255,255,255,0.6);}
+.hb{background:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.8);border-radius:8px;padding:3px 8px;text-align:center;flex:1;}
+.hbl{font-size:9px;color:rgba(60,80,120,0.7);letter-spacing:1px;font-weight:700;}
+.hbv{font-size:14px;font-weight:700;color:#1a3a6a;}
+.hbv.g{color:#d47a00;}
+#ibar{display:flex;justify-content:center;gap:8px;padding:5px 8px;background:rgba(255,255,255,0.35);border-bottom:1px solid rgba(255,255,255,0.5);}
+.itm{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.7);background:rgba(255,255,255,0.55);cursor:pointer;min-width:54px;transition:background .15s,transform .1s;}
+.itm:hover{background:rgba(255,255,255,0.8);transform:translateY(-1px);}
+.itm.act{background:rgba(255,220,60,0.55);border-color:#f0a800;}
+.itm-i{font-size:18px;line-height:1.3;}
+.itm-n{font-size:8px;color:rgba(60,80,120,0.75);font-weight:700;}
+.itm-c{font-size:10px;color:#b86000;font-weight:700;}
+#board-area{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:14px 10px 10px;min-height:270px;}
+#board{position:relative;}
+.tile{
+  position:absolute;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;line-height:1;
+  cursor:pointer;
+  transition:transform .12s,box-shadow .12s,filter .1s;
+}
+.tile.free{
+  background:linear-gradient(160deg,#fffef8 60%,#fdf0cc);
+  border:1.5px solid #d4b870;
+  box-shadow:3px 5px 0 #b8923a,0 2px 8px rgba(0,0,0,0.18),inset 0 1px 0 rgba(255,255,255,0.95);
+}
+.tile.free:hover{
+  transform:translateY(-4px) scale(1.1)!important;
+  box-shadow:3px 5px 0 #b8923a,0 0 0 2px #f0a800,0 8px 16px rgba(240,168,0,0.3),inset 0 1px 0 rgba(255,255,255,0.95)!important;
+}
+.tile.locked{
+  background:linear-gradient(160deg,#ccc8b8,#b4b0a0);
+  border:1.5px solid #a09080;
+  box-shadow:2px 4px 0 #80706a,inset 0 1px 0 rgba(255,255,255,0.35);
+  filter:brightness(0.78);cursor:not-allowed;
+}
+.tile.sel{
+  transform:translateY(-5px) scale(1.12)!important;
+  box-shadow:3px 5px 0 #b8923a,0 0 0 3px #f0a800,0 10px 20px rgba(240,168,0,0.4),inset 0 1px 0 rgba(255,255,255,0.95)!important;
+}
+.tile.hint{animation:hg .65s ease-in-out infinite alternate;}
+@keyframes hg{
+  from{box-shadow:3px 5px 0 #b8923a,0 0 0 2px #ffe066;}
+  to{box-shadow:3px 5px 0 #b8923a,0 0 0 3px #f0a800,0 0 18px rgba(240,160,0,0.55);}
+}
+.tile.pop{animation:pop .28s ease-out forwards;}
+@keyframes pop{0%{transform:scale(1.3);opacity:1;}100%{transform:scale(0);opacity:0;}}
+#stock-wrap{padding:6px 8px 8px;background:rgba(255,255,255,0.38);border-top:1px solid rgba(255,255,255,0.6);}
+#slbl{font-size:9px;color:rgba(60,90,140,0.6);letter-spacing:1px;text-align:center;margin-bottom:4px;font-weight:700;}
+#sbar{display:flex;justify-content:center;gap:4px;background:rgba(255,255,255,0.45);border:1px solid rgba(255,255,255,0.75);border-radius:12px;padding:6px 8px;min-height:58px;align-items:center;}
+.slot{width:46px;height:50px;border-radius:8px;border:1.5px dashed rgba(100,140,200,0.3);display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(255,255,255,0.2);position:relative;transition:border-color .2s;}
+.slot.on{border:1.5px solid #c8a050;background:rgba(255,255,255,0.6);box-shadow:2px 3px 0 #c8a050,inset 0 1px 0 rgba(255,255,255,0.9);}
+.slot.hi{border-color:#f0a800;}
+.slot-badge{position:absolute;top:-7px;right:-5px;background:#e24b4a;color:#fff;border-radius:50%;width:16px;height:16px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+#toast{text-align:center;padding:5px 10px;font-size:12px;font-weight:700;min-height:24px;color:#6a4a00;background:rgba(255,220,100,0.35);border-top:1px solid rgba(255,200,50,0.35);}
+#demo-btns{display:flex;gap:8px;justify-content:center;padding:7px 8px;background:rgba(255,255,255,0.35);border-top:1px solid rgba(255,255,255,0.55);}
+.db{padding:6px 15px;font-size:12px;font-weight:700;border-radius:14px;border:1px solid rgba(100,140,200,0.35);background:rgba(255,255,255,0.55);color:#1a3a6a;cursor:pointer;transition:background .15s,transform .1s;}
+.db:hover{background:rgba(255,255,255,0.85);transform:translateY(-1px);}
+.db.p{background:#f0a800;color:#fff;border-color:#d48800;}
+.db.p:hover{background:#f8b800;}
+</style>
+
+<h2 class="sr-only">ごちそうパズル — 空背景・立体牌・3枚揃えで消えるパズルゲームデモ</h2>
+
+<div id="gw">
+  <div id="top-hud">
+    <div class="hb"><div class="hbl">タイム</div><div class="hbv" id="hv-t">00:00</div></div>
+    <div class="hb"><div class="hbl">スコア</div><div class="hbv g" id="hv-s">0</div></div>
+    <div class="hb"><div class="hbl">残り牌</div><div class="hbv" id="hv-l">0</div></div>
+    <div class="hb"><div class="hbl">コンボ</div><div class="hbv g" id="hv-c">x1</div></div>
+  </div>
+  <div id="ibar">
+    <div class="itm" id="i-hint"  onclick="useItem('hint')">  <span class="itm-i">💡</span><span class="itm-n">ヒント</span>    <span class="itm-c" id="ic-hint">x2</span></div>
+    <div class="itm" id="i-shuf"  onclick="useItem('shuffle')"><span class="itm-i">🔀</span><span class="itm-n">シャッフル</span><span class="itm-c" id="ic-shuf">x1</span></div>
+    <div class="itm" id="i-undo"  onclick="useItem('undo')">  <span class="itm-i">↩️</span><span class="itm-n">アンドゥ</span>  <span class="itm-c" id="ic-undo">x2</span></div>
+    <div class="itm" id="i-bomb"  onclick="useItem('bomb')">  <span class="itm-i">💣</span><span class="itm-n">爆弾</span>      <span class="itm-c" id="ic-bomb">x1</span></div>
+  </div>
+  <div id="board-area"><div id="board"></div></div>
+  <div id="stock-wrap">
+    <div id="slbl">ストックエリア（残り<span id="sf">7</span>枠）</div>
+    <div id="sbar"></div>
+  </div>
+  <div id="toast">牌をタップ → ストックへ！ 同じ絵柄3枚で消えるよ♪</div>
+  <div id="demo-btns">
+    <button class="db p" onclick="newGame()">🎲 新しいゲーム</button>
+    <button class="db"   onclick="autoPlay()">▶ デモ再生</button>
+  </div>
+</div>
+
+<script>
+const TYPES=[
+  '🍣','🍜','🍕','🍔','🍩','🍦','🍎','🍊','🍋','🍇',
+  '🍓','🍑','🥑','🥕','🌽','🐱','🐶','🐼','🐨','🦊',
+  '🐸','🐧','🦁','🐯','🐻'
+];
+
+const TW=42, TH=42, GAP=3;
+const STOCK_MAX=7;
+// 立体オフセット：右へ・上へずれて積み重なる
+const OX=14, OY=12;
+
+// レイヤー設定: layer0=底, layer3=頂上
+const LAYERS=[
+  {rows:5, cols:7},
+  {rows:4, cols:5},
+  {rows:3, cols:3},
+  {rows:2, cols:2},
+];
+
+let tiles=[], stock=[], score=0, combo=0, maxCombo=0, sec=0, alive=true;
+let hints=[], bombMode=false, undoStack=[];
+let tint=null, dint=null;
+let items={hint:2, shuffle:1, undo:2, bomb:1};
+
+function rndInt(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function randomItems(){
+  return {hint:rndInt(1,2), shuffle:rndInt(1,2), undo:rndInt(1,2), bomb:rndInt(1,1)};
+}
+
+function newGame(){
+  clearInterval(tint); clearInterval(dint); dint=null;
+  tiles=[]; stock=[]; score=0; combo=0; maxCombo=0; sec=0; alive=true;
+  hints=[]; bombMode=false; undoStack=[];
+  items=randomItems();
+  document.getElementById('i-bomb').classList.remove('act');
+  buildBoard();
+  updateItemUI();
+  tint=setInterval(()=>{sec++; updateHUD();}, 1000);
+  setMsg('牌をタップ → ストックへ！ 同じ絵柄3枚で消えるよ♪');
+}
+
+function buildBoard(){
+  const board=document.getElementById('board');
+  board.innerHTML='';
+
+  // ── ボードサイズ計算 ──
+  // layer0 が最も広い。各レイヤーは右上にずれるが全体を包含するサイズを確保
+  const L0=LAYERS[0];
+  const baseW=(L0.cols-1)*(TW+GAP)+TW;
+  const baseH=(L0.rows-1)*(TH+GAP)+TH;
+  const numLayers=LAYERS.length;
+  // 右方向の最大追加幅 = (numLayers-1)*OX
+  // 上方向の最大追加高さ = (numLayers-1)*OY
+  const totalW=baseW+(numLayers-1)*OX;
+  const totalH=baseH+(numLayers-1)*OY;
+  board.style.width  = totalW+'px';
+  board.style.height = totalH+'px';
+
+  // ── ポジション生成 ──
+  const positions=[];
+  const density=[1, 0.85, 0.75, 1.0]; // layer3は全部使う
+  LAYERS.forEach(({rows,cols},ly)=>{
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        if(Math.random()<density[ly]){
+          positions.push({layer:ly, row:r, col:c});
+        }
+      }
+    }
+  });
+
+  // 3の倍数に調整
+  const adj=Math.floor(positions.length/3)*3;
+  const used=positions.slice(0,adj);
+
+  // 絵柄を3枚ずつ生成してシャッフル
+  const typeCount=Math.ceil(adj/3);
+  const typeSet=shuf([...TYPES]).slice(0, Math.min(typeCount, TYPES.length));
+  let pool=[];
+  for(let i=0; pool.length<adj; i++){
+    const t=typeSet[i%typeSet.length];
+    pool.push(t,t,t);
+  }
+  pool=shuf(pool.slice(0,adj));
+
+  tiles=used.map((pos,i)=>({
+    id:i, type:pool[i], pos, removed:false, inStock:false, el:null
+  }));
+
+  tiles.forEach(t=>{ const el=mkEl(t); board.appendChild(el); t.el=el; });
+  renderStock();
+  updateHUD();
+}
+
+// ── 座標計算 ──
+// layer0 は board の左下基準。上のレイヤーほど右・上にずれる
+// 左端に余白を作らず、レイヤーのずれ分だけ right-aligned に見える
+function tileXY(t){
+  const {layer, row, col}=t.pos;
+  const cfg=LAYERS[layer];
+  // layer0 の行数に合わせてy軸を統一するためにオフセット調整
+  const rowOffset=(LAYERS[0].rows - cfg.rows); // layer0基準での行差
+  // x: layer が上がるほど右へ OX*layer、colオフセット
+  const px = col*(TW+GAP) + layer*OX;
+  // y: layer が上がるほど上へ (OY*layer)、row も上が小さい
+  //    layer0の底辺に合わせるため rowOffset*(TH+GAP) を加算
+  const py = (rowOffset + row)*(TH+GAP) - layer*OY;
+  // z: 上レイヤー・手前行・右列を手前に
+  const z  = layer*100 + (LAYERS[0].rows - row)*10 + col;
+  return {px, py, z};
+}
+
+function mkEl(t){
+  const {px,py,z}=tileXY(t);
+  const free=isFree(t);
+  const el=document.createElement('div');
+  el.className='tile '+(free?'free':'locked');
+  el.style.cssText=`left:${px}px;top:${py}px;width:${TW}px;height:${TH}px;z-index:${z};`;
+  // テキストとして絵文字を直接入れる（フォント依存なし）
+  el.textContent=t.type;
+  el.onclick=()=>onTile(t);
+  return el;
+}
+
+function isFree(t){
+  if(t.removed||t.inStock) return false;
+  return !tiles.some(o=>
+    !o.removed && !o.inStock && o.id!==t.id &&
+    o.pos.layer > t.pos.layer &&
+    o.pos.row===t.pos.row && o.pos.col===t.pos.col
+  );
+}
+
+function refreshFree(){
+  tiles.forEach(t=>{
+    if(t.removed||t.inStock||!t.el) return;
+    t.el.className='tile '+(isFree(t)?'free':'locked');
+  });
+}
+
+function onTile(t){
+  if(!alive||t.removed||t.inStock) return;
+  if(bombMode){setMsg('ストックの牌をタップして削除！'); return;}
+  if(!isFree(t)){setMsg('この牌は取れません！'); return;}
+  clearH();
+  addStock(t);
+}
+
+function addStock(t){
+  if(stock.length>=STOCK_MAX){setMsg('ストックが満杯です！'); return;}
+  undoStack.push({tileId:t.id, snap:stock.map(s=>({...s}))});
+  if(undoStack.length>8) undoStack.shift();
+  t.inStock=true;
+  stock.push({tileId:t.id, type:t.type});
+  if(t.el){ t.el.style.opacity='0'; setTimeout(()=>{ if(t.el) t.el.style.display='none'; }, 230); }
+  renderStock(); updateHUD();
+  setTimeout(checkMatch, 80);
+}
+
+function checkMatch(){
+  const cnt={};
+  stock.forEach(s=>{ cnt[s.type]=(cnt[s.type]||0)+1; });
+  let matched=null;
+  for(const [tp,c] of Object.entries(cnt)){ if(c>=3){matched=tp; break;} }
+  if(matched){
+    let r=0; const ns=[];
+    stock.forEach(s=>{
+      if(s.type===matched && r<3){
+        const t=tiles.find(x=>x.id===s.tileId);
+        if(t){ t.removed=true; t.inStock=false; }
+        r++;
+      } else ns.push(s);
+    });
+    stock=ns;
+    combo++; if(combo>maxCombo) maxCombo=combo;
+    const pts=100*Math.max(1,combo);
+    score+=pts;
+    renderStock(); refreshFree(); updateHUD();
+    setMsg(combo>=3 ? `🔥 ${combo}コンボ！ +${pts}pt` : `✨ ${matched} 3枚消去！ +${pts}pt`);
+    const rem=tiles.filter(x=>!x.removed).length;
+    if(rem===0 && stock.length===0) setTimeout(onClear,400);
+    else setTimeout(checkMatch,130);
+    return;
+  }
+  if(stock.length>0){
+    const last=stock[stock.length-1];
+    if(stock.filter(s=>s.type===last.type).length<2){ combo=0; updateHUD(); }
+  }
+  if(stock.length>=STOCK_MAX) setTimeout(onOver,300);
+}
+
+function renderStock(){
+  const bar=document.getElementById('sbar');
+  bar.innerHTML='';
+  document.getElementById('sf').textContent=STOCK_MAX-stock.length;
+  const tc={};
+  stock.forEach(s=>{ tc[s.type]=(tc[s.type]||0)+1; });
+  for(let i=0;i<STOCK_MAX;i++){
+    const sl=document.createElement('div');
+    sl.className='slot'+(i<stock.length?' on':'');
+    if(i<stock.length){
+      const s=stock[i];
+      sl.textContent=s.type;
+      if(tc[s.type]>=2) sl.classList.add('hi');
+      if(tc[s.type]>=2){
+        const b=document.createElement('div');
+        b.className='slot-badge'; b.textContent=tc[s.type];
+        sl.appendChild(b);
+      }
+      if(bombMode){
+        sl.style.cursor='pointer'; sl.style.borderColor='#e24b4a';
+        (idx=>{ sl.onclick=()=>bombRemove(idx); })(i);
+      }
+    }
+    if(STOCK_MAX-stock.length===0) sl.style.borderColor='rgba(226,75,74,0.6)';
+    bar.appendChild(sl);
+  }
+}
+
+function updateHUD(){
+  const mm=String(Math.floor(sec/60)).padStart(2,'0');
+  const ss=String(sec%60).padStart(2,'0');
+  document.getElementById('hv-t').textContent=mm+':'+ss;
+  document.getElementById('hv-s').textContent=score.toLocaleString();
+  document.getElementById('hv-l').textContent=tiles.filter(t=>!t.removed&&!t.inStock).length;
+  document.getElementById('hv-c').textContent='x'+Math.max(1,combo);
+}
+
+function updateItemUI(){
+  document.getElementById('ic-hint').textContent='x'+items.hint;
+  document.getElementById('ic-shuf').textContent='x'+items.shuffle;
+  document.getElementById('ic-undo').textContent='x'+items.undo;
+  document.getElementById('ic-bomb').textContent='x'+items.bomb;
+  ['hint','shuf','undo','bomb'].forEach(k=>{
+    const key=k==='shuf'?'shuffle':k;
+    document.getElementById('i-'+k).style.opacity=items[key]?'1':'0.38';
+  });
+}
+
+function setMsg(t){ document.getElementById('toast').textContent=t; }
+function clearH(){
+  hints.forEach(id=>{ const t=tiles.find(x=>x.id===id); if(t&&t.el) t.el.classList.remove('hint'); });
+  hints=[];
+}
+
+function useItem(name){
+  if(!alive) return;
+  if(name==='bomb'){
+    if(!items.bomb && !bombMode){ setMsg('爆弾がありません！'); return; }
+    bombMode=!bombMode;
+    document.getElementById('i-bomb').classList.toggle('act',bombMode);
+    setMsg(bombMode?'💣 ストックの牌をタップして削除！':'爆弾モード解除');
+    renderStock(); return;
+  }
+  if(!items[name]){ setMsg({hint:'ヒント',shuffle:'シャッフル',undo:'アンドゥ'}[name]+'がありません！'); return; }
+  items[name]--; updateItemUI();
+
+  if(name==='hint'){
+    clearH();
+    const free=tiles.filter(t=>!t.removed&&!t.inStock&&isFree(t));
+    const stc={}; stock.forEach(s=>{ stc[s.type]=(stc[s.type]||0)+1; });
+    const fc={};  free.forEach(t=>{ fc[t.type]=(fc[t.type]||0)+1; });
+    let best=null, bs=-1;
+    for(const [tp,c] of Object.entries(fc)){
+      const tot=(stc[tp]||0)+c;
+      if(tot>=3 && c>bs){ bs=c; best=tp; }
+    }
+    const tgts=best ? free.filter(t=>t.type===best) : free.slice(0,2);
+    tgts.forEach(t=>{ if(t.el){ t.el.classList.add('hint'); hints.push(t.id); } });
+    setMsg(best ? `💡 ${best} を集めよう！` : '💡 光っている牌を取ろう！');
+    setTimeout(clearH, 3000);
+
+  } else if(name==='shuffle'){
+    const al=tiles.filter(t=>!t.removed&&!t.inStock);
+    const types=shuf(al.map(t=>t.type));
+    al.forEach((t,i)=>{ t.type=types[i]; if(t.el) t.el.textContent=t.type; });
+    setMsg('🔀 シャッフル！');
+
+  } else if(name==='undo'){
+    if(!undoStack.length){ setMsg('戻せる操作がありません'); items.undo++; updateItemUI(); return; }
+    const last=undoStack.pop();
+    const t=tiles.find(x=>x.id===last.tileId);
+    if(t){
+      t.inStock=false; t.removed=false;
+      stock=last.snap;
+      if(t.el){ t.el.style.display=''; t.el.style.opacity='1'; }
+      else { const el=mkEl(t); document.getElementById('board').appendChild(el); t.el=el; }
+    }
+    refreshFree(); renderStock();
+    score=Math.max(0,score-50); combo=Math.max(0,combo-1);
+    updateHUD(); setMsg('↩️ 1手戻しました');
+  }
+}
+
+function bombRemove(idx){
+  bombMode=false; document.getElementById('i-bomb').classList.remove('act');
+  items.bomb--; updateItemUI();
+  const rem=stock.splice(idx,1)[0];
+  const t=tiles.find(x=>x.id===rem.tileId);
+  if(t){ t.inStock=false; t.removed=true; }
+  renderStock(); refreshFree(); updateHUD();
+  setMsg(`💥 ${rem.type} を爆破！`);
+}
+
+function onClear(){
+  clearInterval(tint); alive=false;
+  score+=Math.max(0,600-sec)*2;
+  setMsg(`🎉 クリア！ スコア: ${score.toLocaleString()} / ${maxCombo}コンボ！`);
+  updateHUD();
+}
+function onOver(){
+  clearInterval(tint); alive=false;
+  setMsg(`💀 ゲームオーバー！ スコア: ${score.toLocaleString()}`);
+}
+
+function autoPlay(){
+  clearInterval(dint); newGame();
+  setTimeout(()=>{
+    dint=setInterval(()=>{
+      if(!alive){ clearInterval(dint); return; }
+      const free=tiles.filter(t=>!t.removed&&!t.inStock&&isFree(t));
+      if(!free.length){ clearInterval(dint); return; }
+      const stc={}; stock.forEach(s=>{ stc[s.type]=(stc[s.type]||0)+1; });
+      const fc={};  free.forEach(t=>{ fc[t.type]=(fc[t.type]||0)+1; });
+      let best=null, bs=-1;
+      for(const [tp,c] of Object.entries(fc)){
+        const tot=(stc[tp]||0)+c;
+        if(tot>bs){ bs=tot; best=tp; }
+      }
+      const cands=best ? free.filter(t=>t.type===best) : free;
+      if(cands.length && stock.length<STOCK_MAX) addStock(cands[0]);
+    }, 700);
+  }, 300);
+}
+
+newGame();
+</script>
